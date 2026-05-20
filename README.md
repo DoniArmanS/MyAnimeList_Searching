@@ -140,38 +140,6 @@ Buka browser favorit Anda dan kunjungi tautan berikut:
 
 ---
 
-## 🐙 Langkah Sinkronisasi & Unggah ke GitHub Anda
-
-Untuk mengunggah seluruh proyek ini ke profil GitHub Anda di [**https://github.com/DoniArmanS**](https://github.com/DoniArmanS), jalankan instruksi terminal berikut:
-
-### 1. Buat Repositori Baru di GitHub
-Buka GitHub Anda dan buat repositori kosong baru dengan nama: **`MyAnimeList_Searching`** (jangan centang opsi pembuatan README atau .gitignore bawaan dari GitHub karena kita sudah memilikinya secara lengkap di sini).
-
-### 2. Hubungkan Repositori Lokal ke GitHub Remote
-Di dalam folder proyek `/home/bonkhead/MyAnimeList_Searching`, jalankan perintah berikut untuk mengonfigurasi remote origin dan melakukan commit serta push:
-
-```bash
-# Pastikan Anda berada di folder proyek
-cd /home/bonkhead/MyAnimeList_Searching
-
-# Tambahkan seluruh file ke staging area Git
-git add .
-
-# Buat commit pertama Anda dengan deskripsi yang rapi
-git commit -m "feat: implement premium glassmorphic web app and sastrawi integration"
-
-# Ubah nama branch utama menjadi main
-git branch -m main
-
-# Hubungkan ke repositori GitHub remote Anda
-git remote add origin https://github.com/DoniArmanS/MyAnimeList_Searching.git
-
-# Unggah perubahan pertama ke GitHub main branch
-git push -u origin main
-```
-
----
-
 ## 📝 Catatan Teknis Evaluasi Bobot
 Sistem temu kembali ini menghitung kedekatan dokumen dengan kueri melalui rumus **Cosine Similarity**:
 
