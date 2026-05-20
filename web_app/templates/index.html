@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MAL Search Engine — Premium Information Retrieval</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom Style -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <!-- Premium Neon Background Effects -->
+    <div class="neon-glow-top"></div>
+    <div class="neon-glow-bottom"></div>
+
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="logo-area">
+                <i class="fa-solid fa-wand-magic-sparkles logo-icon animate-pulse"></i>
+                <h1>MAL<span>Search</span></h1>
+            </div>
+            <p class="tagline">Sistem Temu Kembali Informasi Premium dengan TF-IDF & Query Expansion</p>
+        </header>
+
+        <!-- Search Section -->
+        <section class="search-section card-glass">
+            <form id="search-form" class="search-form">
+                <div class="search-input-wrapper">
+                    <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                    <input type="text" id="query-input" placeholder="Masukkan kata kunci pencarian (misal: petualangan pedang, iblis)..." required autocomplete="off">
+                    <button type="submit" class="btn-primary">
+                        <span>Cari</span> <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+
+                <div class="search-options">
+                    <!-- Search Mode Toggle -->
+                    <div class="option-group">
+                        <label class="option-label">Mode Pencarian</label>
+                        <div class="toggle-buttons">
+                            <button type="button" class="btn-toggle active" data-mode="normal">
+                                <i class="fa-solid fa-bolt"></i> Normal (TF-IDF)
+                            </button>
+                            <button type="button" class="btn-toggle" data-mode="expanded">
+                                <i class="fa-solid fa-diagram-project"></i> Thesaurus (Query Expansion)
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Top N Results Slider -->
+                    <div class="option-group slider-group">
+                        <div class="slider-header">
+                            <label class="option-label">Jumlah Hasil</label>
+                            <span id="slider-value">5</span>
+                        </div>
+                        <input type="range" id="top-n-slider" min="1" max="50" value="5">
+                    </div>
+                </div>
+            </form>
+        </section>
+
+        <!-- Analytics / Process Panel (Hidden by default, shown on search) -->
+        <section id="analytics-panel" class="analytics-panel card-glass hidden animate-slide-up">
+            <div class="panel-header">
+                <h3><i class="fa-solid fa-gears icon-accent"></i> Visualisasi Pipeline NLP</h3>
+                <span class="badge-accent" id="search-mode-badge">Normal Mode</span>
+            </div>
+            <div class="nlp-steps-grid">
+                <div class="nlp-step">
+                    <span class="step-num">01</span>
+                    <span class="step-title">Kueri Asli</span>
+                    <p id="nlp-query-original" class="step-content">—</p>
+                </div>
+                <div class="nlp-step">
+                    <span class="step-num">02</span>
+                    <span class="step-title">Preprocessing Sastrawi</span>
+                    <p id="nlp-query-preprocessed" class="step-content">—</p>
+                </div>
+                <div id="nlp-step-thesaurus" class="nlp-step step-disabled">
+                    <span class="step-num">03</span>
+                    <span class="step-title">Query Expansion (Thesaurus)</span>
+                    <div id="nlp-synonyms-list" class="step-content-synonyms">—</div>
+                </div>
+            </div>
+            <div id="combination-panel" class="combination-panel hidden">
+                <span class="panel-sub-title"><i class="fa-solid fa-network-wired"></i> Kombinasi Kueri Ekspansi:</span>
+                <div id="combination-tags" class="combination-tags"></div>
+            </div>
+        </section>
+
+        <!-- Main Results & Stats Area -->
+        <main class="results-area">
+            <!-- Results Heading / Loader -->
+            <div id="results-meta" class="results-meta hidden">
+                <h2 id="results-count-title">Hasil Pencarian</h2>
+                <div id="results-stats" class="results-stats">Menampilkan 5 dari 12 anime relevan</div>
+            </div>
+
+            <!-- Loader Spinner -->
+            <div id="loader" class="loader hidden">
+                <div class="spinner">
+                    <div class="double-bounce1"></div>
+                    <div class="double-bounce2"></div>
+                </div>
+                <p>Menganalisis kecocokan dokumen menggunakan TF-IDF & Cosine Similarity...</p>
+            </div>
+
+            <!-- No Results Message -->
+            <div id="no-results" class="no-results card-glass hidden animate-fade-in">
+                <i class="fa-solid fa-face-frown-open icon-large animate-bounce"></i>
+                <h3>Tidak Ada Hasil yang Cocok</h3>
+                <p>Kata kunci Anda tidak cocok dengan sinopsis anime mana pun. Coba gunakan kueri lain atau aktifkan mode **Thesaurus (Query Expansion)**.</p>
+            </div>
+
+            <!-- Initial State Info -->
+            <div id="initial-state" class="initial-state card-glass animate-fade-in">
+                <i class="fa-solid fa-compass icon-large text-glow"></i>
+                <h3>Siap Melakukan Pencarian</h3>
+                <p>Masukkan kata kunci pencarian Anda. Kami akan mencari kecocokan terbaik pada 50 sinopsis anime MyAnimeList menggunakan metode pembobotan **TF-IDF** dan perhitungan kedekatan **Cosine Similarity**.</p>
+                <div class="demo-queries">
+                    <span>Coba kueri populer:</span>
+                    <button type="button" class="btn-demo">petualangan</button>
+                    <button type="button" class="btn-demo">pedang iblis</button>
+                    <button type="button" class="btn-demo">rahasia dunia</button>
+                    <button type="button" class="btn-demo">pertempuran</button>
+                </div>
+            </div>
+
+            <!-- Results Grid -->
+            <div id="results-grid" class="results-grid"></div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="app-footer">
+            <p>Dirancang & Dikembangkan oleh <a href="https://github.com/DoniArmanS" target="_blank" class="author-link"><i class="fa-brands fa-github"></i> DoniArmanS</a></p>
+            <p class="tech-stack-info">Python Flask • Vanilla CSS • sklearn • Sastrawi</p>
+        </footer>
+    </div>
+
+    <!-- Detail Modal / Drawer -->
+    <div id="detail-modal" class="modal-overlay hidden">
+        <div class="modal-card card-glass animate-scale-up">
+            <button id="modal-close" class="modal-close-btn">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <div id="modal-content" class="modal-content">
+                <!-- Dynamic Content Loaded by JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- App JavaScript -->
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
